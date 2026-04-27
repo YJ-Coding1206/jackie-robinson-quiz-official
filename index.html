@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이 사람은 누구일까요?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1923;
+  --card: #1a2535;
+  --card2: #212f42;
+  --gold: #f59e0b;
+  --gold2: #fbbf24;
+  --blue: #3b82f6;
+  --blue2: #60a5fa;
+  --ink: #f0ece4;
+  --muted: #8899aa;
+  --good: #34d399;
+  --good-bg: rgba(52,211,153,.12);
+  --bad: #f87171;
+  --bad-bg: rgba(248,113,113,.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.header {
+  padding: 2rem 2rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.header-left { display: flex; align-items: center; gap: 1rem; }
+.mystery-icon {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--card2);
+  border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  color: var(--gold);
+}
+.header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+.header-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.progress-wrap { display: flex; gap: 6px; align-items: center; }
+.pip {
+  width: 28px; height: 4px; border-radius: 2px;
+  background: rgba(255,255,255,.12);
+  transition: background .4s;
+}
+.pip.done { background: var(--gold); }
+.pip.current { background: rgba(245,158,11,.4); }
+
+/* MAIN */
+.content {
+  flex: 1;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* SCENE */
+.scene-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: .75rem;
+}
+.scene-situation {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.08);
+  border-left: 3px solid var(--gold);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.sit-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+.sit-text {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.sit-text strong { color: var(--gold2); font-weight: 700; }
+
+.question-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue2);
+  margin-bottom: .875rem;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.choice-btn {
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: var(--card);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.5;
+  transition: all .15s;
+}
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: rgba(59,130,246,.1);
+  color: var(--blue2);
+}
+.choice-btn:disabled { cursor: default; }
+.choice-btn.actual {
+  border-color: var(--gold);
+  background: rgba(245,158,11,.1);
+  color: var(--gold2);
+}
+.choice-btn.picked-right {
+  border-color: var(--good);
+  background: var(--good-bg);
+  color: var(--good);
+}
+.choice-btn.picked-wrong {
+  border-color: rgba(248,113,113,.4);
+  background: var(--bad-bg);
+  color: var(--bad);
+  text-decoration: line-through;
+  opacity: .7;
+}
+
+.result-box {
+  display: none;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+  border-left: 3px solid;
+}
+.result-box.show { display: block; }
+.result-right { background: var(--good-bg); color: #a7f3d0; border-color: var(--good); }
+.result-wrong { background: var(--bad-bg); color: #fca5a5; border-color: var(--bad); }
+.result-label { font-weight: 700; font-size: 13px; margin-bottom: .3rem; }
+
+.next-btn {
+  display: none;
+  padding: 11px 28px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: .03em;
+  transition: all .15s;
+}
+.next-btn:hover { background: var(--card2); border-color: rgba(255,255,255,.3); }
+.next-btn.show { display: inline-block; }
+
+/* SCORE SCREEN */
+.score-screen {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.score-eyebrow {
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+.score-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 96px;
+  color: var(--gold);
+  line-height: 1;
+}
+.score-denom { font-size: 22px; color: var(--muted); margin-bottom: .5rem; }
+.score-sub { font-size: 14px; color: var(--muted); margin-bottom: 2.5rem; }
+.reveal-tease {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  padding: 1.75rem 1.5rem;
+  max-width: 520px;
+  margin: 0 auto 1.75rem;
+}
+.tease-q {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: .75rem;
+  line-height: 1.5;
+}
+.tease-hint {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.tease-hint span { color: var(--gold2); }
+.reveal-btn {
+  padding: 14px 40px;
+  border-radius: 12px;
+  border: none;
+  background: var(--gold);
+  color: #0f1923;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+  letter-spacing: .02em;
+}
+.reveal-btn:hover { background: var(--gold2); }
+
+/* REVEAL SCREEN */
+.reveal-screen {
+  padding: 2rem 0;
+}
+.reveal-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.reveal-eyebrow {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: .75rem;
+}
+.reveal-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  line-height: 1;
+  color: var(--ink);
+  margin-bottom: .25rem;
+}
+.reveal-years { font-size: 18px; color: var(--muted); margin-bottom: 1.5rem; }
+.reveal-tagline {
+  font-size: 16px;
+  color: var(--gold2);
+  font-weight: 500;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.reveal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.reveal-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.rc-label {
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .5rem;
+}
+.rc-val {
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.rc-val strong { color: var(--gold2); }
+
+.restart-btn {
+  display: block;
+  margin: 1.5rem auto 0;
+  padding: 11px 28px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.restart-btn:hover { background: var(--card2); }
+
+@media (max-width: 500px) {
+  .choices { grid-template-columns: 1fr; }
+  .reveal-name { font-size: 52px; }
+  .reveal-grid { grid-template-columns: 1fr; }
+  .score-big { font-size: 72px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="mystery-icon">?</div>
+    <div>
+      <div class="header-title">이 사람은 누구일까요?</div>
+      <div class="header-sub">4가지 선택의 순간 — 당신이라면?</div>
+    </div>
+  </div>
+  <div class="progress-wrap" id="progress"></div>
+</div>
+
+<div class="content">
+  <div id="main"></div>
+</div>
+
+<script>
+const scenes = [
+  {
+    label: "상황 1",
+    context: "1940년대 초, 미국. 한 흑인 청년이 군 버스에 탔다. 백인 전용 뒷자리로 이동하라는 명령이 떨어졌다. 주변 군인들이 모두 지켜보고 있다. 거부하면 군사재판에 넘겨질 수 있다.",
+    q: "당신이라면?",
+    choices: ["거부하고 자리를 지킨다", "일단 이동하고 나중에 문제 제기한다", "큰 소리로 항의한다", "그냥 따른다"],
+    actual: 0,
+    actualLabel: "그는 자리를 지켰습니다",
+    results: [
+      "이 사람이 실제로 한 선택입니다. 군사재판까지 갔지만 무죄로 석방됐습니다.",
+      "안전한 선택이지만, 그는 침묵이 동의로 읽힌다는 것을 알았습니다.",
+      "감정이 앞서면 빌미가 됩니다. 그는 침착하게, 하지만 단호하게 거부했습니다.",
+      "그는 이 상황에서 굴복하지 않았습니다. 자리를 지켰습니다."
+    ]
+  },
+  {
+    label: "상황 2",
+    context: "그는 최초의 흑인 선수로 프로팀에 입단했다. 같은 팀 동료들이 '그와 같은 팀을 하기 싫다'는 탄원서를 돌리고 있다는 소문을 들었다. 구단주는 3년간 조용히 있으라고 당부했다.",
+    q: "당신이라면?",
+    choices: ["라커룸에서 직접 따진다", "그냥 경기로 증명한다", "언론에 알린다", "팀을 떠난다"],
+    actual: 1,
+    actualLabel: "그는 경기로 증명했습니다",
+    results: [
+      "감정적으로 이해되지만, 갈등을 키울 수 있습니다. 그는 말 대신 플레이를 택했습니다.",
+      "이 사람이 실제로 한 선택입니다. 그 시즌 신인왕을 수상했습니다. 실력이 가장 강한 언어였습니다.",
+      "당시에는 오히려 역풍을 맞을 수 있었습니다. 그는 더 긴 전략을 택했습니다.",
+      "그가 포기했다면 역사는 달라졌을 겁니다. 그는 남았습니다."
+    ]
+  },
+  {
+    label: "상황 3",
+    context: "중요한 경기 날, 상대팀 감독이 경기 내내 심한 인종차별 발언을 퍼붓고 있다. 관중들도 야유를 보낸다. 손에 힘이 들어간다. 분노가 차오른다.",
+    q: "당신이라면?",
+    choices: ["장비를 던지며 맞선다", "경기장을 떠나버린다", "이를 악물고 최고의 플레이를 한다", "심판에게 항의한다"],
+    actual: 2,
+    actualLabel: "그는 이를 악물고 최고의 플레이를 했습니다",
+    results: [
+      "순간의 통쾌함은 있겠지만, 그가 쌓아온 모든 것이 무너질 수 있었습니다.",
+      "도망치면 그들이 원하는 결과가 됩니다. 그는 그라운드에 남았습니다.",
+      "이 사람이 실제로 한 선택입니다. 분노를 에너지로 바꾸는 법을 알았습니다.",
+      "당시 심판도 그의 편이 아니었습니다. 그는 혼자서 버텼습니다."
+    ]
+  },
+  {
+    label: "상황 4",
+    context: "은퇴 후, 이제 더 이상 '조용히 있을' 필요가 없다. 유명한 인권 운동가가 함께 행진하자고 제안했다. 일부는 '네 분야로 돌아가라'고 한다. 어떻게 할 것인가.",
+    q: "당신이라면?",
+    choices: ["조용히 개인 생활을 한다", "함께 거리로 나선다", "정치에 직접 출마한다", "글로만 의견을 낸다"],
+    actual: 1,
+    actualLabel: "그는 함께 거리로 나섰습니다",
+    results: [
+      "안전하지만 그의 영향력을 낭비하는 선택입니다. 그는 더 큰 무대를 택했습니다.",
+      "이 사람이 실제로 한 선택입니다. 혼자 버티던 사람이 결국 연대로 나아갔습니다.",
+      "그는 직접 출마 대신 운동을 지지하는 방식을 택했습니다.",
+      "글도 중요하지만, 그는 몸으로 직접 현장에 나갔습니다."
+    ]
+  }
+];
+
+let cur = 0, score = 0, chosen = new Array(scenes.length).fill(-1);
+let phase = 'cover'; // 'cover' | 'quiz' | 'score' | 'reveal'
+
+function renderProgress() {
+  const p = document.getElementById('progress');
+  if (phase !== 'quiz') { p.innerHTML = ''; return; }
+  p.innerHTML = scenes.map((_, i) =>
+    `<div class="pip${i < cur ? ' done' : i === cur ? ' current' : ''}"></div>`
+  ).join('');
+}
+
+function render() {
+  renderProgress();
+  const m = document.getElementById('main');
+
+  if (phase === 'cover') {
+    m.innerHTML = `<div style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1rem;">
+      <div style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;">학습 활동</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,10vw,96px);line-height:.95;color:var(--ink);margin-bottom:1.5rem;">
+        이 사람은<br><span style="color:var(--gold)">누구일까요?</span>
+      </div>
+      <div style="font-size:15px;color:var(--muted);line-height:1.8;max-width:400px;margin-bottom:3rem;">
+        4가지 선택의 순간이 주어집니다.<br>
+        <strong style="color:var(--ink)">당신이라면 어떻게 하겠습니까?</strong>
+      </div>
+      <button onclick="phase='quiz';render();" style="padding:14px 40px;border-radius:12px;border:none;background:var(--gold);color:#0f1923;font-family:'Noto Sans KR',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.02em;">시작하기 →</button>
+    </div>`;
+    return;
+  }
+
+  if (phase === 'score') {
+    const pct = score / scenes.length;
+    let sub = '';
+    if (pct === 1) sub = '4개 모두 정답! 이 사람처럼 생각하는군요.';
+    else if (pct >= 0.5) sub = '꽤 비슷하게 생각했네요. 쉽지 않은 선택들이었죠?';
+    else sub = '이 사람의 선택은 우리 직관과 달랐습니다. 그게 그를 특별하게 만들었어요.';
+
+    m.innerHTML = `<div class="score-screen">
+      <div class="score-eyebrow">당신의 선택</div>
+      <div class="score-big">${score}</div>
+      <div class="score-denom">/ ${scenes.length}</div>
+      <div class="score-sub">${sub}</div>
+      <div class="reveal-tease">
+        <div class="tease-q">이렇게 살다 간 사람이 실제로 있습니다.</div>
+        <div class="tease-hint">
+          가난한 집안 출신. <span>최초의 흑인 메이저리그 선수.</span> 3년간 모든 차별을 혼자 감내했고, 은퇴 후엔 거리로 나섰습니다. 그의 등번호는 지금도 <span>전 구단 영구결번</span>입니다.
+        </div>
+      </div>
+      <button class="reveal-btn" onclick="showReveal()">이 사람의 정체 공개 →</button>
+    </div>`;
+    return;
+  }
+
+  if (phase === 'reveal') {
+    m.innerHTML = `<div class="reveal-screen">
+      <div class="reveal-eyebrow" style="text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;">정체 공개</div>
+      <div class="reveal-name" style="text-align:center;font-family:'Bebas Neue',sans-serif;font-size:88px;line-height:1;color:var(--ink);margin-bottom:.25rem;">Jackie Robinson</div>
+      <div style="text-align:center;font-size:16px;color:var(--muted);margin-bottom:2rem;">재키 로빈슨 · 1919 – 1972</div>
+      <div style="max-width:420px;margin:0 auto 2rem;border-radius:16px;overflow:hidden;border:2px solid rgba(245,158,11,.3);background:var(--card);">
+        <img src="jackie.jpg" alt="Jackie Robinson"
+          onerror="this.style.display='none';document.getElementById('photo-placeholder').style.display='flex';"
+          style="width:100%;display:block;max-height:480px;object-fit:cover;object-position:top;">
+        <div id="photo-placeholder" style="display:none;height:320px;align-items:center;justify-content:center;flex-direction:column;gap:1rem;color:var(--muted);">
+          <div style="font-size:13px;text-align:center;line-height:1.8;">
+            사진 파일을 <strong style="color:var(--gold)">jackie.jpg</strong> 이름으로<br>이 HTML 파일과 같은 폴더에 저장하세요
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button class="restart-btn" onclick="restart()">처음부터 다시</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  // QUIZ phase
+  const s = scenes[cur];
+  const done = chosen[cur] !== -1;
+
+  const choicesHtml = s.choices.map((c, i) => {
+    let cls = 'choice-btn';
+    if (done) {
+      if (i === s.actual && i === chosen[cur]) cls += ' picked-right';
+      else if (i === s.actual) cls += ' actual';
+      else if (i === chosen[cur]) cls += ' picked-wrong';
+    }
+    return `<button class="${cls}" onclick="choose(${i})" ${done ? 'disabled' : ''}>${c}</button>`;
+  }).join('');
+
+  const isRight = done && chosen[cur] === s.actual;
+  const resultCls = done ? (isRight ? 'result-right' : 'result-wrong') : '';
+  const resultLabel = done ? (isRight ? '맞습니다!' : `실제 선택: ${s.actualLabel}`) : '';
+
+  m.innerHTML = `<div>
+    <div class="scene-num">${s.label} / ${scenes.length}</div>
+    <div class="scene-situation">
+      <div class="sit-label">상황</div>
+      <div class="sit-text">${s.context}</div>
+    </div>
+    <div class="question-label">${s.q}</div>
+    <div class="choices">${choicesHtml}</div>
+    <div class="result-box ${resultCls} ${done ? 'show' : ''}">
+      <div class="result-label">${resultLabel}</div>
+      ${done ? s.results[chosen[cur]] : ''}
+    </div>
+    <button class="next-btn ${done ? 'show' : ''}" onclick="next()">
+      ${cur === scenes.length - 1 ? '결과 보기 →' : '다음 상황 →'}
+    </button>
+  </div>`;
+}
+
+function choose(i) {
+  if (chosen[cur] !== -1) return;
+  chosen[cur] = i;
+  if (i === scenes[cur].actual) score++;
+  render();
+}
+
+function next() {
+  if (cur < scenes.length - 1) { cur++; render(); }
+  else { phase = 'score'; render(); }
+}
+
+function showReveal() { phase = 'reveal'; render(); }
+
+function restart() {
+  cur = 0; score = 0; chosen = new Array(scenes.length).fill(-1); phase = 'quiz';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
